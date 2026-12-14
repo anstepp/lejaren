@@ -1,5 +1,8 @@
 import pytest
 
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
 from lejaren.notation import Measure, Note, Beat, Part, Score, Rest, Chord
 
 # fmt: off
@@ -376,12 +379,46 @@ def test_frere_jacques():
     for measure in fj_part.measures:
         for beat in measure.beats:
             for note in beat.notes:
-                # print(counter, fj_durs[counter], note.dur)
+                print(counter, fj_durs[counter], note.dur, fj_pitches[counter])
                 assert note.dur == fj_durs[counter]
+                if counter not in (27, 30):
+                    assert note.octave == 4
+                    assert note.pitch_class == fj_pitches[counter]
+                else:
+                    assert note.octave == 3
+                    assert note.pitch_class == fj_pitches[counter] + 12
                 counter += 1
 
     score = Score(parts=[fj_part])
     score.convert_to_xml("tests/output/test_score_fj.musicxml")
+
+    assert Path("tests/output/test_score_fj.musicxml").is_file()
+
+    with open("tests/output/test_score_fj.musicxml", "r") as f:
+        tree = ET.parse(f)
+        assert tree is not None
+        root = tree.getroot()
+        assert root is not None
+
+        for attributes in root.findall('attributes'):
+            assert len(attributes) == 1
+
+        for measure in root.findall('measure'):
+            assert measure.find('divisions') == 1
+
+        counter = 0
+        for note in root.findall("note"):
+            assert note.find("duration")
+            assert note.find("duration").text == fj_durs[counter]
+            assert note.find("octave")
+            assert note.find("alter")
+            if counter not in (27, 30):
+                assert note.octave == 4
+                assert note.pitch_class == fj_pitches[counter]
+            else:
+                assert note.octave == 3
+                assert note.pitch_class == fj_pitches[counter] + 12
+            counter =+ 1
 
 
 def test_fj_three_four():

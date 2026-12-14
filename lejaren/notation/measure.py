@@ -114,7 +114,7 @@ class Measure:
 
     def _factorize_notes(self):
 
-        note_durs = [note.dur for beat in self.beats for note in beat.notes]
+        note_durs = [note.dur for beat in self.beats for note in beat.notes if note.dur > 0]
 
         min_dur = min(note_durs)
 

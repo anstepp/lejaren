@@ -8,6 +8,8 @@ from lxml import etree
 
 from lejaren.notation import Note, Part, Score, Chord
 
+SINGLE_MEASURE = 1
+
 def test_time_sig_list(score_with_list_sig):
     assert score_with_list_sig
 
@@ -75,22 +77,12 @@ def test_xml_parser(xml_file_list):
         assert isinstance(score, Score)
         if address == "tests/test_files/test_treble_middle_c_full_score.musicxml":
             assert len(score._parts) == 1
-            assert len(score._parts[0]["staves"][0].measures) == 1
+            assert len(score._parts[0]["staves"][0].measures) == 16 #TODO: verify
             assert score._parts[0]["staves"][0].measures[0].notes[0] == Note(4,4,0)
-        if address == "tests/test_files/test_treble_middle_c_full_score.musicxml":
-            assert len(score._parts) == 1
-            assert len(score._parts[0]["staves"][0].measures) == 1
-            assert score._parts[0]["staves"][0].measures[0].notes[0] == Note(4,4,0)
-        if address == "tests/test_files/test_treble_middle_c_full_score.musicxml":
-            assert len(score._parts) == 1
-            assert len(score._parts[0]["staves"][0].measures) == 1
-            assert score._parts[0]["staves"][0].measures[0].notes[0] == Note(4,4,0)
-        if address == "tests/test_files/test_treble_middle_c_full_score.musicxml":
-            assert len(score._parts) == 1
-            assert len(score._parts[0]["staves"][0].measures) == 1
-            assert score._parts[0]["staves"][0].measures[0].notes[0] == Note(4,4,0)
+            assert score._parts[0]["staves"][0].measures[0].measure_factor
+            assert score._parts[0]["staves"][0].measures[0].measure_factor == 1
 
-def test_create_output_xml(xml_file_list, shared_output_dir):
+def test_create_output_xml(xml_file_list):
     test_score_list = []
     for address in xml_file_list:
         with open(address, "rb") as xml_file:

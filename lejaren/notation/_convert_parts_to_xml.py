@@ -71,6 +71,8 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
             # Iterate through each staff in the Part Measure.
             for staff_idx, staff in enumerate(staves):
 
+                #import pdb; pdb.set_trace()
+
                 current_measure = staff.measures[measure_index]
 
                 if (measure_index == 0) and (staff_idx == 0):
@@ -81,49 +83,50 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                         staff_count,
                     )
 
-                    xml_measure_attributes = etree.SubElement(
-                        xml_measure, "attributes"
-                    )
-                    xml_measure_divisions = etree.SubElement(
-                        xml_measure_attributes, "divisions"
-                    )
-                    xml_measure_divisions.text = str(current_measure.measure_factor)
-
-                standard_subdivisions = []
-                if current_measure_count != 1:
-                    # xml_measure = etree.SubElement(
-                    #     xml_part, "measure", {"number": str(current_measure_count)}
+                    # xml_measure_attributes = etree.SubElement(
+                    #     xml_measure, "attributes"
                     # )
-                    if measure_index > 0:
-                        xml_measure_attributes = etree.SubElement(
-                            xml_measure, "attributes"
-                        )
-                        xml_measure_divisions = etree.SubElement(
-                            xml_measure_attributes, "divisions"
-                        )
-                        xml_measure_divisions.text = str(current_measure.measure_factor)
-                        # if time signature changes, reset attributes
-                        if (
-                            current_measure.time_signature
-                            != staff.measures[measure_index - 1].time_signature
-                        ):
-                            xml_measure_time_signature = etree.SubElement(
-                                xml_measure_attributes, "time"
-                            )
-                            xml_measure_time_beats = etree.SubElement(
-                                xml_measure_time_signature, "beats"
-                            )
-                            xml_measure_time_beat_type = etree.SubElement(
-                                xml_measure_time_signature, "beat-type"
-                            )
-                            xml_measure_time_beats.text = str(
-                                current_measure.time_signature[0]
-                            )
-                            xml_measure_time_beat_type.text = str(
-                                current_measure.time_signature[1]
-                            )
-                        else:
-                            log.warning(f"No operations performed on {current_measure, current_measure_count}")
+                    # xml_measure_divisions = etree.SubElement(
+                    #     xml_measure_attributes, "divisions"
+                    # )
+                    # xml_measure_divisions.text = str(current_measure.measure_factor)
+
+                # standard_subdivisions = []
+                # if current_measure_count != 1:
+                    
+                #     # xml_measure = etree.SubElement(
+                #     #     xml_part, "measure", {"number": str(current_measure_count)}
+                #     # )
+                #     if measure_index >= 0:
+                    # xml_measure_attributes = etree.SubElement(
+                    #     xml_measure, "attributes"
+                    # )
+                    # xml_measure_divisions = etree.SubElement(
+                    #     xml_measure_attributes, "divisions"
+                    # )
+                    # xml_measure_divisions.text = str(current_measure.measure_factor)
+                    # # if time signature changes, reset attributes
+                    # if (
+                    #     current_measure.time_signature
+                    #     != staff.measures[measure_index - 1].time_signature
+                    # ):
+                    #     xml_measure_time_signature = etree.SubElement(
+                    #         xml_measure_attributes, "time"
+                    #     )
+                    #     xml_measure_time_beats = etree.SubElement(
+                    #         xml_measure_time_signature, "beats"
+                    #     )
+                    #     xml_measure_time_beat_type = etree.SubElement(
+                    #         xml_measure_time_signature, "beat-type"
+                    #     )
+                    #     xml_measure_time_beats.text = str(
+                    #         current_measure.time_signature[0]
+                    #     )
+                    #     xml_measure_time_beat_type.text = str(
+                    #         current_measure.time_signature[1]
+                    #     )
+                    # else:
+                    #     log.warning(f"No operations performed on {current_measure, current_measure_count}")
 
                 # we add the notes
                 for current_beat in current_measure.beats:
@@ -137,7 +140,7 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                             xml_rest_duration = etree.SubElement(
                                 xml_note, "duration"
                             )
-                            xml_rest_duration.text = str(current_note.dur)
+                            xml_rest_duration.text = str(current_note.dur * staff.measure_factor)
 
                         elif type(current_note) == Chord:
                             log.debug("CHORD")
@@ -181,22 +184,25 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                             xml_note_duration = etree.SubElement(
                                 xml_note, "duration"
                             )
-                            xml_note_duration.text = str(current_note.dur)
+                            xml_note_duration.text = str(current_note.dur * staff.measure_factor)
 
-                            if current_note.tie_start:
-                                xml_tie = etree.SubElement(
-                                    xml_note, "tie", {"type": "start"}
-                                )
+                            if current_note.tie_start or current_note.tie_continue or current_note.tie_end:
+                                if current_note.tie_start:
+                                    xml_tie = etree.SubElement(
+                                        xml_note, "tie", {"type": "start"}
+                                    )
 
-                            if current_note.tie_continue:
-                                xml_tie = etree.SubElement(
-                                    xml_note, "tie", {"type": "start"}
-                                )
+                                if current_note.tie_continue:
+                                    xml_tie = etree.SubElement(
+                                        xml_note, "tie", {"type": "start"}
+                                    )
 
-                            if current_note.tie_end:
-                                xml_tie = etree.SubElement(
-                                    xml_note, "tie", {"type": "stop"}
-                                )
+                                if current_note.tie_end:
+                                    xml_tie = etree.SubElement(
+                                        xml_note, "tie", {"type": "stop"}
+                                    )
+                            else:
+                                log.info(f"Note has no ties, no tie attribute written")
 
                             # accidental
                             if current_note.alter:
@@ -273,6 +279,7 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                             else:
                                 log.warning(f"No operations performed on element: {current_measure, current_measure_count}")
 
+                #FIXME: this is a mess and useless, I'm pretty sure...
                 if (len(staves) > 1) and (staff_idx < len(staves) - 1):
                     xml_backup = etree.SubElement(xml_measure, "backup")
                     xml_backup_duration = etree.SubElement(xml_backup, "duration")

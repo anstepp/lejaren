@@ -17,7 +17,15 @@ from ._pad_with_empty_measures import _pad_with_empty_measures
 from ._join_ties import _join_ties
 
 class Score:
-    """Generates a MusicXML score from a list of parts (NoteLists) and outputs score to file"""
+    """Generates a MusicXML score from a list of parts (NoteLists) and outputs score to file
+    
+    Default access to internals:
+
+    Score contains:
+        self._parts...
+            self._parts.measures
+    
+    """
 
     def __init__(
         self,
