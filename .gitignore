@@ -1,3 +1,6 @@
+# Test files; don't share all of them with everone for now
+tests/test_files/*
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
