@@ -1,5 +1,6 @@
 import pytest
 
+import shutil
 from pathlib import Path
 import itertools
 
@@ -11,9 +12,15 @@ from lejaren.conversion.conversion_values import TicksForNotes, DefaultValues
 tempos = [60, 72, 102, 120]
 srs = [44100, 48000, 89000, 92000, 192000]
 
-@pytest.fixture(scope="session")
-def shared_output_dir(tmp_path_factory):
-    return tmp_path_factory.mktemp("output")
+def pytest_sessionstart(session):
+    target_dir = Path("tests/output")
+    if target_dir.exists():
+        for item in target_dir.iterdir():
+            if item.is_dir():
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+
 
 @pytest.fixture(scope='function')
 def sample_files():
