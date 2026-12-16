@@ -3,12 +3,39 @@ import re
 import pytest
 
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from lxml import etree
 
 from lejaren.notation import Note, Part, Score, Chord
 
 SINGLE_MEASURE = 1
+
+def normalize_xml(filepath: str, ignore_xpaths: list[str]) -> str:
+    parser = etree.XMLParser(remove_blank_text=True)
+    tree = etree.parse(filepath, parser)
+    root = tree.getroot()
+
+    for elem in root.iter():
+        elem.attrib.clear()
+
+    for xpath in ignore_xpaths:
+        for match in tree.xpath(xpath):
+            if isinstance(match, etree._Element):
+                # Remove matching element from its parent
+                parent = match.getparent()
+                if parent is not None:
+                    parent.remove(match)
+            elif match.is_attribute:
+                # Remove matching attribute from its owner element
+                match.getparent().attrib.pop(match.attrname, None)
+                
+    c14n_bytes = etree.tostring(tree, method="c14n")
+
+    # 3. Re-parse and pretty-print so pytest produces a readable multi-line diff
+    normalized_root = etree.fromstring(c14n_bytes, parser)
+    return etree.tostring(normalized_root, pretty_print=True, encoding="unicode")
+
 
 def test_time_sig_list(score_with_list_sig):
     assert score_with_list_sig
@@ -31,10 +58,6 @@ def test_xml_valid():
         # Log precise errors
         for error in schema.error_log:
             print(f"Line {error.line}: {error.message}")
-
-
-def test_create_note_list_without_ties_on_xml_parse():
-    pass
 
 def test_whole_note_chord_in_XML():
 
@@ -62,42 +85,67 @@ def test_whole_note_chord_in_XML():
     test_score = Score(part_list)
     assert isinstance(test_score, Score)
 
-def test_xml_parser(xml_file_list):
-    test_score_list = []
+def test_xml_parser(xml_file_list, subtests):
+    ignores = [".//print", ".//work", ".//movement-title", ".//identification", ".//defaults", ".//part-name", ".//part-name-display", ".//credit", ".//score-instrument", ".//midi-instrument", ".//width", ".//default-x", ".//part-abbreviation", ".//part-abbreviation-display", ".//barline", ".//mode", ".//display-step", ".//display-octave"]
     for address in xml_file_list:
-        with open(address, "rb") as xml_file:
-            tree = etree.parse(xml_file)
-            root = tree.getroot()
-            score = Score(tree)
-            test_score_list.append([address, score])
-    for test_list in test_score_list:
-        address = test_list[0]
-        print(address)
-        score = test_list[1]
-        assert isinstance(score, Score)
-        if address == "tests/test_files/test_treble_middle_c_full_score.musicxml":
-            assert len(score._parts) == 1
-            assert len(score._parts[0]["staves"][0].measures) == 16 #TODO: verify
-            assert score._parts[0]["staves"][0].measures[0].notes[0] == Note(4,4,0)
-            assert score._parts[0]["staves"][0].measures[0].measure_factor
-            assert score._parts[0]["staves"][0].measures[0].measure_factor == 1
+        with subtests.test():
+            with open(address, "rb") as xml_file:
+                tree = etree.parse(xml_file)
+                root = tree.getroot()
+                score = Score(tree)
+                assert score
+                sub_path = re.sub(r'test_files', 'output', address)
+                score.convert_to_xml(sub_path)
+                assert Path(sub_path)
+                actual = normalize_xml(address, ignores)
+                expected = normalize_xml(sub_path, ignores)
+            
+                assert actual == expected
 
-def test_create_output_xml(xml_file_list):
-    test_score_list = []
-    for address in xml_file_list:
-        with open(address, "rb") as xml_file:
-            tree = etree.parse(xml_file)
-            root = tree.getroot()
-            score = Score(tree)
-            test_score_list.append([address, score])
-    for group in test_score_list:
-        address = group[0]
-        temp_address = re.sub(r'test_files', 'output', address)
-        temp_path = Path(temp_address)
-        print(temp_address)
-        score = group[1]
-        score.convert_to_xml(temp_address)
-        assert temp_path.is_file()
+@pytest.mark.xfail
+def test_fj_input_output(fj_durs, fj_pitches):
+    assert Path("tests/output/test_score_fj.musicxml").is_file()
+
+    with open("tests/output/test_score_fj.musicxml", "rb") as f:
+        tree = ET.parse(f)
+        assert tree is not None
+        root = tree.getroot()
+        assert root is not None
+        items = root.findall('.//measure')
+        last_value = items[-1].get('number') if items else None
+        assert last_value
+        assert int(last_value) == 16
+
+        for attributes in root.findall('attributes'):
+            assert len(attributes) == 1
+
+        for measure in root.findall('measure'):
+            assert measure.find('divisions') == 1
+
+        counter = 0
+        for note in root.findall("note"):
+            assert note.find("duration")
+            assert note.find("duration").text == fj_durs[counter]
+            assert note.find("octave")
+            assert note.find("alter")
+            if counter not in (27, 30):
+                assert note.octave == 4
+                assert note.pitch_class == fj_pitches[counter]
+            else:
+                assert note.octave == 3
+                assert note.pitch_class == fj_pitches[counter] + 12
+            counter =+ 1
+
+# def test_create_output_xml(xml_file_list):
+#     for address in xml_file_list:
+#         with open(address, "rb") as xml_file:
+#             tree = etree.parse(xml_file)
+#             root = tree.getroot()
+#             score = Score(tree)
+#             temp_address = re.sub(r'test_files', 'output', address)
+#             temp_path = Path(temp_address)
+#             score.convert_to_xml(temp_address)
+#             assert temp_path.is_file()
 
 def test_xml_input_as_file(xml_file_list):
     for address in xml_file_list:

@@ -5,11 +5,6 @@ import xml.etree.ElementTree as ET
 
 from lejaren.notation import Measure, Note, Beat, Part, Score, Rest, Chord
 
-# fmt: off
-fj_pitches = [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]
-fj_durs = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 4, 2, 2, 4]
-# fmt: on
-
 func_list = (
     "create_part",
     "_get_change_group",
@@ -237,6 +232,14 @@ def test_two_notes_greater_than_one_measure():
     assert test_part.measures[1].beats[0].notes[0].octave == 4
     assert test_part.measures[1].beats[0].notes[0].pitch_class == 2
 
+def test_rests_simple():
+    half_rest = Rest(2)
+    half_middle_c = Note(2,4,0)
+    note_list = [half_rest, half_middle_c]
+    part = Part(note_list, [(4,4)])
+    s = Score(part)
+    s.convert_to_xml("tests/test_files/half_rest_start.musicxml")
+    assert Path("tests/test_files/half_rest_start.musicxml")
 
 def test_two_notes_one_greater_than_measure_one_less():
 
@@ -368,7 +371,7 @@ def test_long_durs():
     long_durs_score.convert_to_xml("tests/output/test_score_long.xml")
 
 
-def test_frere_jacques():
+def test_frere_jacques(fj_durs, fj_pitches):
 
     fj_ts = [[4, 4]]
     fj_list = [Note(dur, 4, pitch) for dur, pitch in zip(fj_durs, fj_pitches)]
@@ -421,7 +424,7 @@ def test_frere_jacques():
             counter =+ 1
 
 
-def test_fj_three_four():
+def test_fj_three_four(fj_durs, fj_pitches):
 
     # fmt: off
     fj_durs_34 = [2,1,1,2,2,1,1,2,2,1,1,2,2,1,3,2,1,1,2,2,1,1,1,1,2,1,1,1,1,1,1,1,1,2,2,1,1,2,2,1,1,2,3,1,2]
@@ -444,7 +447,7 @@ def test_fj_three_four():
     score.convert_to_xml("tests/output/test_score_fj_34.musicxml")
 
 
-def test_fj_shifting_ts():
+def test_fj_shifting_ts(fj_durs, fj_pitches):
     # fmt: off
     fj_durs_shift = [2,2,2,1,1,1,1,2,1,1,2,2,2,2,2,1,1,1,1,3,1,1,1,1,1,2,2,1,1,1,1,1,1,2,1,1,2,2,2,2,2,1,2,1,3]
     # fmt: on
@@ -465,7 +468,7 @@ def test_fj_shifting_ts():
                 counter += 1
 
 
-def test_frere_jacques_subdiv():
+def test_frere_jacques_subdiv(fj_durs, fj_pitches):
 
     fj_ts = [[4, 4]]
     fj_list = [Note(dur, 4, pitch) for dur, pitch in zip(fj_durs, fj_pitches)]

@@ -42,3 +42,4 @@ def basic_iteration():
 def test_from_etree(xml_file_list):
     for file in xml_file_list:
         s = Score(file)
+        assert s
