@@ -21,7 +21,6 @@ def pytest_sessionstart(session):
             else:
                 item.unlink()
 
-
 @pytest.fixture(scope='function')
 def sample_files():
     sample_files = [                  
@@ -74,13 +73,6 @@ def simple_score_with_singleton_sig(simple_test_note, single_time_sig):
     return simple_test_score
 
 @pytest.fixture
-def simple_test_input_score():
-    files = ["tests/test_files/test_score_fj.musicxml"]
-    for file in files:
-        assert Path(file)
-    return files
-
-@pytest.fixture
 def notes_that_cause_duration_split():
 
     test_note_a = Note(4, 4, 4)
@@ -105,3 +97,13 @@ def xml_file_list():
     file_list = [f'tests/test_files/{f.name}' for f in Path('tests/test_files').iterdir() if f.is_file()]
     file_list = [item for item in file_list if item != "tests/test_files/.DS_Store"]
     return file_list
+
+@pytest.fixture
+def fj_pitches():
+    fj_pitches = [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]
+    return fj_pitches
+
+@pytest.fixture
+def fj_durs():
+    fj_durs = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 4, 2, 2, 4]
+    return fj_durs
