@@ -138,7 +138,7 @@ class Part:
 
         if isinstance(input_list, list):
             self.current_list = input_list
-        elif isinstance(input_list, Note|Rest):
+        elif isinstance(input_list, Note|Rest|Chord):
             log.debug("Wrapping Single Note/Rest in List")
             self.current_list = [input_list]
         else:
