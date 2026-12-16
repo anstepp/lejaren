@@ -7,6 +7,7 @@ from lejaren._constants import DIATONIC
 
 from ._note_check import _note_check
 from ._parse_parts import _parse_parts
+from ._join_ties import _join_ties 
 
 import lejaren.log.log as logger
 log = logger.get_logger()
@@ -25,8 +26,9 @@ def _from_etree(parts, time_signatures=[(4,4)]):
         root = parts.getroot()
         divisions = 1
         note_contents = (('duration', int), ('step', float), ('octave', int), ('alter', str))
+        part_note_list = []
         for part in root.iterchildren('part'):
-            part_note_list = []
+            part_note_list.clear()
             for measure in part.iterchildren('measure'):
                 log.info(repr(measure.findtext('attributes/divisions', default='')))
 
@@ -77,8 +79,13 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                                     step += alter
                                 log.info(f"Appending note with dur: {dur}, octave: {octave}, step: {step}")
                                 part_note_list.append(Note(float(dur), int(octave), step))
-                            #join notes
-                            #part_note_list = self._join_ties(part_note_list)
-            part_list.append(Part(part_note_list, time_signatures))
+                    #join notes
+                    if len(part_note_list) > 1:
+                        log.info(f"Joining Ties")
+                        part_note_list = _join_ties(part_note_list)
+                    else:
+                        log.info(f"Note list is singleton; skipping joining ties")
+            if ("tie_start" != True) and ("tie_continue" != True) and ("tie_end" != True):
+                part_list.append(Part(part_note_list, time_signatures))
         parsed_parts = _parse_parts(part_list)
         return parsed_parts

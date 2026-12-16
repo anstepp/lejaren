@@ -249,20 +249,23 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                                 xml_notations_tied = etree.SubElement(
                                     xml_notations, "tied", {"type": "start"}
                                 )
-                            if current_note.tie_continue:
+                            elif current_note.tie_continue:
                                 xml_notations = etree.SubElement(
                                     xml_note, "notations"
                                 )
                                 xml_notations_tied = etree.SubElement(
                                     xml_notations, "tied", {"type": "continue"}
                                 )
-                            if current_note.tie_end:
+                            elif current_note.tie_end:
                                 xml_notations = etree.SubElement(
                                     xml_note, "notations"
                                 )
                                 xml_notations_tied = etree.SubElement(
                                     xml_notations, "tied", {"type": "stop"}
                                 )
+                            else:
+                                log.info("No Ties, please.")
+                                pass
 
                             if current_note.articulation:
                                 if current_note.articulation in ARTICULATIONS:
