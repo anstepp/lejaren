@@ -39,6 +39,7 @@ class Score:
     
         self.title = title
         self.composer = composer
+        self._measure_count = 0
 
         #FIXME: Add really nice testing for this so we know it acutally works right
         if isinstance(parts, list) or isinstance(parts, Part):

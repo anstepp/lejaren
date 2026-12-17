@@ -35,6 +35,7 @@ FILE_ORDER = ["test_note.py",
               "test_extract_range.py",
               "test_measure_beaming.py",
               "test_refactor_measure_values.py",
+              "test_pad_with_empty_measures.py",
               "test_score.py",
               "test_from_etree.py",
               ]
