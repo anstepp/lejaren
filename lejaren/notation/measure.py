@@ -109,8 +109,18 @@ class Measure:
             self.measure_map,
         ) = self._create_measure_map()
 
+        if not self.measure_map:
+            log.critical(f"No notes? Len of measure map: {len(self.measure_map)}")
+            raise ValueError(f"List is Empty...")
+        else:
+            log.info("Successful ")
+
         self.cumulative_beats = list((x for x in self._cumulative_beat_generator()))
         self.total_cumulative_beats = self.cumulative_beats[-1]
+
+    def get_min_dur(self):
+        durs = [note.dur for beat in self.beats for note in beat.notes]
+        return min(durs)
 
     def _factorize_notes(self):
 
@@ -211,7 +221,11 @@ class Measure:
         """
 
         self.time_signature = time_signature
-        self._create_measure_map()
+        (
+            self.meter_division,
+            self.meter_type,
+            self.measure_map,
+        ) = self._create_measure_map()
 
     def _create_measure_map(self) -> Tuple[Optional[str], str, List[int]]:
         """

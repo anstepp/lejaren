@@ -19,6 +19,7 @@ def _set_measure_attributes(
     time_sig: Tuple[int, int],
     divisions: int,
     staff_count: int,
+    minimum_measure_dur_recip: float,
 ) -> etree.SubElement:
 
     # attributes on the measure
@@ -27,7 +28,7 @@ def _set_measure_attributes(
     xml_part_attributes = etree.SubElement(xml_measure, "attributes")
 
     xml_part_divisions = etree.SubElement(xml_part_attributes, "divisions")
-    xml_part_divisions.text = str(divisions)
+    xml_part_divisions.text = str(int(divisions* minimum_measure_dur_recip))
 
     xml_part_key = etree.SubElement(xml_part_attributes, "key")
     xml_part_fifths = etree.SubElement(xml_part_key, "fifths")
