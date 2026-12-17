@@ -97,10 +97,12 @@ def test_xml_parser(xml_file_list, subtests):
                 sub_path = re.sub(r'test_files', 'output', address)
                 score.convert_to_xml(sub_path)
                 assert Path(sub_path)
+                # Actual is input; expected is post-processing
+                # Expected will be Green; actual red
                 actual = normalize_xml(address, ignores)
                 expected = normalize_xml(sub_path, ignores)
             
-                assert actual == expected
+                assert expected == actual
 
 @pytest.mark.xfail
 def test_fj_input_output(fj_durs, fj_pitches):

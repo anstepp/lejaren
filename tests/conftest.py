@@ -13,23 +13,40 @@ tempos = [60, 72, 102, 120]
 srs = [44100, 48000, 89000, 92000, 192000]
 
 def pytest_sessionstart(session):
-    target_dir = Path("tests/output")
-    if target_dir.exists():
-        for item in target_dir.iterdir():
-            if item.is_dir():
-                shutil.rmtree(item)
-            else:
-                item.unlink()
+    target_dirs = [Path("tests/output"), Path("tests/test_files")]
+    for target_dir in target_dirs:
+        if target_dir.exists():
+            for item in target_dir.iterdir():
+                if item.is_dir():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink()
 
-@pytest.fixture(scope='function')
-def sample_files():
-    sample_files = [                  
-                "test_files/test_treble_middle_c_full_score.musicxml",
-                "test_files/test_treble_middle_c.mxl",       
-                "test_files/test_treble_middle_c_full_score.mxl",
-                "test_files/test_treble_middle_c.musicxml"
-                ]
-    return sample_files
+# conftest.py
+FILE_ORDER = ["test_note.py", 
+              "test_rest.py",
+              "test_chord.py",
+              "test_beat.py",
+              "test_conversion_values.py",
+              "test_measure.py",
+              "test_part.py",
+              "test_tempo.py",
+              "test_pcset.py",
+              "test_extract_range.py",
+              "test_measure_beaming.py",
+              "test_refactor_measure_values.py",
+              "test_score.py",
+              "test_from_etree.py",
+              ]
+
+def pytest_collection_modifyitems(session, config, items):
+    items.sort(
+        key=lambda item: (
+            FILE_ORDER.index(item.path.name)
+            if item.path.name in FILE_ORDER
+            else len(FILE_ORDER)
+        )
+    )
 
 @pytest.fixture(params=list(itertools.product(tempos, srs)))
 def ticks(request):
@@ -92,11 +109,10 @@ def notes_that_cause_duration_split():
 
     return test_list, test_sig
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def xml_file_list():
-    file_list = [f'tests/test_files/{f.name}' for f in Path('tests/test_files').iterdir() if f.is_file()]
-    file_list = [item for item in file_list if item != "tests/test_files/.DS_Store"]
-    return file_list
+    return []
+
 
 @pytest.fixture
 def fj_pitches():

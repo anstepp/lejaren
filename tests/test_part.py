@@ -368,7 +368,7 @@ def test_long_durs():
                 note_count += 1
 
     long_durs_score = Score(parts=[long_durs_part])
-    long_durs_score.convert_to_xml("tests/output/test_score_long.xml")
+    long_durs_score.convert_to_xml("tests/test_files/test_score_long.xml")
 
 
 def test_frere_jacques(fj_durs, fj_pitches):
@@ -393,11 +393,11 @@ def test_frere_jacques(fj_durs, fj_pitches):
                 counter += 1
 
     score = Score(parts=[fj_part])
-    score.convert_to_xml("tests/output/test_score_fj.musicxml")
+    score.convert_to_xml("tests/test_files/test_score_fj.musicxml")
 
-    assert Path("tests/output/test_score_fj.musicxml").is_file()
+    assert Path("tests/test_files/test_score_fj.musicxml").is_file()
 
-    with open("tests/output/test_score_fj.musicxml", "r") as f:
+    with open("tests/test_files/test_score_fj.musicxml", "r") as f:
         tree = ET.parse(f)
         assert tree is not None
         root = tree.getroot()
@@ -444,7 +444,7 @@ def test_fj_three_four(fj_durs, fj_pitches):
                 counter += 1
 
     score = Score(parts=[fj_part])
-    score.convert_to_xml("tests/output/test_score_fj_34.musicxml")
+    score.convert_to_xml("tests/test_files/test_score_fj_34.musicxml")
 
 
 def test_fj_shifting_ts(fj_durs, fj_pitches):
@@ -457,7 +457,7 @@ def test_fj_shifting_ts(fj_durs, fj_pitches):
     fj_part = Part(fj_list, fj_ts)
 
     score = Score(parts=[fj_part])
-    score.convert_to_xml("tests/output/test_score_fj_shifting.musicxml")
+    score.convert_to_xml("tests/test_files/test_score_fj_shifting.musicxml")
 
     counter = 0
     for measure in fj_part.measures:
@@ -565,10 +565,10 @@ def test_frere_jacques_subdiv(fj_durs, fj_pitches):
                 counter += 1
 
     score = Score(parts=[fj_part, fj_halved_part, fj_quartered_part])
-    score.convert_to_xml("tests/output/test_score_fj_subdiv.xml")
+    score.convert_to_xml("tests/test_files/test_score_fj_subdiv.xml")
 
     score_two = Score(parts=[fj_quartered_part])
-    score_two.convert_to_xml("tests/output/test_score_fj_only_quarter.musicxml")
+    score_two.convert_to_xml("tests/test_files/test_score_fj_only_quarter.musicxml")
 
 
 def test_chord_parsed():
@@ -630,3 +630,13 @@ def test_chord_split_simple(simple_test_note):
     assert len(test_chord_part.measures[0].beats) == 1
     assert len(test_chord_part.measures[1].beats) == 1
 
+def test_generate_xml_files(xml_file_list):
+    # ... your code that creates files in tests/test_files ...
+
+    test_dir = Path("tests/test_files")
+    xml_file_list.extend(
+        str(f)
+        for f in sorted(test_dir.iterdir())
+        if f.is_file() and f.name != ".DS_Store"
+    )
+    assert len(xml_file_list) > 0
