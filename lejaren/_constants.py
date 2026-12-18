@@ -1,6 +1,8 @@
 from typing import Final, List, Tuple
 from enum import Enum
 
+from decimal import Decimal
+
 FLAT_KEYS: Final[List[int]] = [1, 3, 5, 8, 10]
 SHARP_KEYS: Final[List[int]] = [2, 4, 6, 7, 9, 11]
 
@@ -102,3 +104,5 @@ DEFAULT_DIVISIONS = (4, 2, 1, .5, .25, .125)
 DEFAULT_TRIPLETS = (.6666, .1666, 0.0833, 0.04166)
 
 CLOCKFACE = 12
+
+DECIMAL_PRECISION = Decimal("0.0001")
