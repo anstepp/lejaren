@@ -74,12 +74,15 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                 current_measure = staff.measures[measure_index]
                 if current_measure.get_min_dur() < 1:
                     min_dur_recriprocral = 1/current_measure.get_min_dur()
+                    factor = int(staff.measure_factor * min_dur_recriprocral)
                 elif current_measure.get_min_dur() == 1:
                     log.info("Min val 1; continuing...")
                     min_dur_recriprocral = current_measure.get_min_dur()
+                    factor = int(staff.measure_factor * min_dur_recriprocral)
                 else:
                     min_dur_recriprocral = 1
-                
+                    factor = int(staff.measure_factor * min_dur_recriprocral) 
+
                 if (measure_index == 0) and (staff_idx == 0):
                     xml_measure = _set_measure_attributes(
                         xml_measure,
@@ -101,7 +104,7 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                             xml_rest_duration = etree.SubElement(
                                 xml_note, "duration"
                             )
-                            xml_rest_duration.text = str(int(current_note.dur*min_dur_recriprocral))
+                            xml_rest_duration.text = str(int(current_note.dur * factor))
 
                         elif type(current_note) == Chord:
                             log.debug("CHORD")
@@ -145,7 +148,7 @@ def _convert_score_parts_to_xml(score: Score) -> etree.ElementTree:
                             xml_note_duration = etree.SubElement(
                                 xml_note, "duration"
                             )
-                            xml_note_duration.text = str(int(current_note.dur*min_dur_recriprocral))
+                            xml_note_duration.text = str(int(current_note.dur * factor))
 
                             if current_note.tie_start or current_note.tie_continue or current_note.tie_end:
                                 if current_note.tie_start:
