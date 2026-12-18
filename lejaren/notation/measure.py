@@ -9,6 +9,7 @@ import copy
 from itertools import accumulate
 from decimal import Decimal
 from typing import Iterable, List, Optional, Tuple, Union, List
+from lejaren._constants import DECIMAL_PRECISION
 from lejaren._types import TIME_SIGNATURE, NOTE_LIST
 
 from .note import Note
@@ -101,7 +102,7 @@ class Measure:
         # self.weight = None
 
         # factor for divisions
-        self.measure_factor = Decimal(str(factor))
+        self.measure_factor = Decimal(str(factor)).quantize(DECIMAL_PRECISION)
 
         (
             self.meter_division,
