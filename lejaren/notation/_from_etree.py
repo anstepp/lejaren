@@ -1,4 +1,5 @@
 from lxml import etree
+from decimal import Decimal
 
 from .note import Note
 from .rest import Rest
@@ -51,7 +52,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                         #import pdb; pdb.set_trace()
                         if _note_check(note):
                             get_dur = _get_info_from_note(note, 'duration', list)
-                            dur = int(get_dur)
+                            dur = Decimal(str(get_dur)).quantize(Decimal("0.001"))
                             if note.xpath('./rest[not(node())]'):
                                 log.info(f"Creating rest with dur: {int(dur/new_div)}")
                                 part_note_list.append(Rest(dur/new_div))
