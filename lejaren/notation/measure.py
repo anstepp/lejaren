@@ -133,6 +133,7 @@ class Measure:
             for beat in self.beats:
                 beat.subdivisions *= self.measure_factor
                 for note in beat.notes:
+                    print("DEBUG:", repr(note.dur), repr(self.measure_factor))
                     note.change_duration(note.dur * self.measure_factor)
         else:
             pass
