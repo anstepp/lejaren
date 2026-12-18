@@ -633,7 +633,7 @@ def test_chord_split_simple(simple_test_note):
 def test_generate_xml_files(xml_file_list):
     # ... your code that creates files in tests/test_files ...
 
-    test_dir = Path("tests/test_files")
+    test_dir = Path("tests/test_files/")
     xml_file_list.extend(
         str(f)
         for f in sorted(test_dir.iterdir())
