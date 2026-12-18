@@ -119,7 +119,7 @@ class Measure:
         self.total_cumulative_beats = self.cumulative_beats[-1]
 
     def get_min_dur(self):
-        durs = [note.dur for beat in self.beats for note in beat.notes]
+        durs = [note.dur for beat in self.beats for note in beat.notes if note.dur > 0]
         return min(durs)
 
     def _factorize_notes(self):

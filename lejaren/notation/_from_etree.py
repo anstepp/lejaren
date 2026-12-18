@@ -52,16 +52,16 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                         if _note_check(note):
                             get_dur = _get_info_from_note(note, 'duration', list)
                             dur = int(int(get_dur))
-                            if note.find('rest'):
+                            if note.xpath('./rest[not(node())]'):
                                 log.info(f"Creating rest with dur: {dur}")
                                 part_note_list.append(Rest(dur))
                             else:
                                 if not isinstance(note.findall('.//step'), list):
-                                    warnstr = f"Note step not list is: {type(note.findall('.//step'))}"
+                                    warnstr = f"Note step list is: {type(note.findall('.//step'))}"
                                     log.warning(warnstr)
                                     raise TypeError(warnstr)
                                 elif (len(note.findall('.//step')) < 1):
-                                    warnstr = f"Note step not list has no values: {len(note.findall('.//step'))}"
+                                    warnstr = f"Note step list has no values: {len(note.findall('.//step'))}"
                                     log.warning(warnstr)
                                     raise ValueError(warnstr)
                                 else:
