@@ -20,7 +20,7 @@ class Rest:
             return duration
 
     def change_duration(self, new_duration: float) -> None:
-        self.dur = Decimal(str(self._check_duration(new_duration)))
+        self.dur = Decimal(str(self._check_duration(new_duration))).quantize("0.001")
 
     def measure_toggle(self, toggle: bool) -> None:
         if not isinstance(toggle, bool):
