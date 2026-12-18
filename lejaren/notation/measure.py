@@ -113,7 +113,7 @@ class Measure:
             log.critical(f"No notes? Len of measure map: {len(self.measure_map)}")
             raise ValueError(f"List is Empty...")
         else:
-            log.info("Successful ")
+            log.info("Successful")
 
         self.cumulative_beats = list((x for x in self._cumulative_beat_generator()))
         self.total_cumulative_beats = self.cumulative_beats[-1]

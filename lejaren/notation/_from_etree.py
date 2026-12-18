@@ -54,7 +54,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                             dur = int(get_dur)
                             if note.xpath('./rest[not(node())]'):
                                 log.info(f"Creating rest with dur: {int(dur/new_div)}")
-                                part_note_list.append(Rest(int(dur/new_div)))
+                                part_note_list.append(Rest(dur/new_div))
                             else:
                                 if not isinstance(note.findall('.//step'), list):
                                     warnstr = f"Note step list is: {type(note.findall('.//step'))}"
@@ -79,7 +79,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                                 else:
                                     alter = float(note.findtext('.//alter', default=0))
                                     step += alter
-                                log.info(f"Appending note with dur: {int(dur/new_div)}, octave: {octave}, step: {step}")
+                                log.info(f"Appending note with dur: {dur/new_div}, octave: {octave}, step: {step}")
                                 part_note_list.append(Note(int(dur/new_div), int(octave), step))
                     #join notes
                     if len(part_note_list) > 1:
