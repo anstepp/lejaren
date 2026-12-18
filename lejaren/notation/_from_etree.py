@@ -58,7 +58,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                             after_decimal = max(0, -exponent)
                             before_decimal = max(1, len(digits) + exponent)  # Counts '0' in '0.1234' as 1 digit before decimal
 
-                            if before_decimal > 4 or after_decimal > 4:
+                            if before_decimal > 3 or after_decimal > 3:
                                 raise ValueError("Must have at most 4 digits before and 4 digits after the decimal point")
                             else:
                                 if note.xpath('./rest[not(node())]'):
