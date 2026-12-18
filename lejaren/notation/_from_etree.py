@@ -41,20 +41,20 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                 else:
                     new_div = int(measure.findtext('attributes/divisions', default=divisions))
                     log.info(f"New divisions set in measure: {measure.get("number")}, old divisions {divisions}, new: {new_div}")
-                    divisions = new_div
+                    divisions = 1
                 if sum(1 for _ in measure.iterchildren(tag='note')) < 0:
                     warnstr = f"No notes in this measure, count is {sum(1 for _ in measure.iterchildren(tag='note'))}"
                     log.warning(warnstr)
                     raise ValueError(warnstr)
                 else:
-                    #import pdb; pdb.set_trace()
                     for note in measure.iterchildren('note'):
+                        #import pdb; pdb.set_trace()
                         if _note_check(note):
                             get_dur = _get_info_from_note(note, 'duration', list)
-                            dur = int(int(get_dur))
+                            dur = int(get_dur)
                             if note.xpath('./rest[not(node())]'):
-                                log.info(f"Creating rest with dur: {dur}")
-                                part_note_list.append(Rest(dur))
+                                log.info(f"Creating rest with dur: {int(dur/new_div)}")
+                                part_note_list.append(Rest(int(dur/new_div)))
                             else:
                                 if not isinstance(note.findall('.//step'), list):
                                     warnstr = f"Note step list is: {type(note.findall('.//step'))}"
@@ -79,15 +79,18 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                                 else:
                                     alter = float(note.findtext('.//alter', default=0))
                                     step += alter
-                                log.info(f"Appending note with dur: {dur}, octave: {octave}, step: {step}")
-                                part_note_list.append(Note(float(dur), int(octave), step))
-                        #join notes
-                        if len(part_note_list) > 1:
-                            log.info(f"Joining Ties")
-                            part_note_list = _join_ties(part_note_list)
-                        else:
-                            log.info(f"Note list is singleton; skipping joining ties")
+                                log.info(f"Appending note with dur: {int(dur/new_div)}, octave: {octave}, step: {step}")
+                                part_note_list.append(Note(int(dur/new_div), int(octave), step))
+                    #join notes
+                    if len(part_note_list) > 1:
+                        log.info(f"Joining Ties")
+                        part_note_list = _join_ties(part_note_list)
+                    else:
+                        log.info(f"Note list is singleton; skipping joining ties")
             if ("tie_start" != True) and ("tie_continue" != True) and ("tie_end" != True):
                 part_list.append(Part(part_note_list, time_signatures))
         parsed_parts = _parse_parts(part_list)
-        return parsed_parts
+        if len(parsed_parts) > 0:
+            return parsed_parts
+        else:
+            raise ValueError("No notes in part")

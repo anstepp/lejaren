@@ -66,6 +66,11 @@ class Score:
             temp_tree = etree.parse(parts)
             temp_root = temp_tree.getroot()
             self._parts = _from_etree(temp_tree)
+            if len(self._parts) < 0:
+                warnstr = "No parts exist, Aborting."
+                log.warning(warnstr)
+                raise ValueError(warnstr)
+            self._measure_count = len(self._parts[0]['staves'][0].measures)
         elif isinstance(parts, str):
             if not pathlib.Path(parts).exists():
                 warnstr = f"Path was string; unable to load file as it does not exist, path was: {parts}"
@@ -77,6 +82,11 @@ class Score:
                 temp_tree = etree.parse(parts_path)
                 temp_root = temp_tree.getroot()
                 self._parts = _from_etree(temp_tree)
+                if len(self._parts) < 0:
+                    warnstr = "No parts exist, Aborting."
+                    log.warning(warnstr)
+                    raise ValueError(warnstr)
+                self._measure_count = len(self._parts[0]['staves'][0].measures)
         else:
             warnstr = f"Parts must be Lejaren Parts, ETree or Path, is {type(parts)}"
             log.warning(warnstr)
