@@ -60,7 +60,7 @@ class Score:
                 warnstr = "No parts exist, Aborting."
                 log.warning(warnstr)
                 raise ValueError(warnstr)
-            self._measure_count = len(self._parts)
+            self._measure_count = len(self._parts[0]['staves'][0].measures)
         elif isinstance(parts, pathlib.Path):
             log.debug(f"Creating a lejaren score from a file, file is: {parts}")
             temp_tree = etree.parse(parts)

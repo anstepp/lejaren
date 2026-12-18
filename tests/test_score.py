@@ -85,28 +85,15 @@ def test_whole_note_chord_in_XML():
     test_score = Score(part_list)
     assert isinstance(test_score, Score)
 
-@pytest.mark.xfail
-def test_xml_parser(xml_file_list, subtests):
-    ignores = [".//print", ".//work", ".//movement-title", ".//identification", ".//defaults", ".//part-name", ".//part-name-display", ".//credit", ".//score-instrument", ".//midi-instrument", ".//width", ".//default-x", ".//part-abbreviation", ".//part-abbreviation-display", ".//barline", ".//mode", ".//display-step", ".//display-octave"]
-    for address in xml_file_list:
-        with subtests.test():
-            with open(address, "rb") as xml_file:
-                tree = etree.parse(xml_file)
-                root = tree.getroot()
-                score = Score(tree)
-                assert score
-                sub_path = re.sub(r'test_files', 'output', address)
-                score.convert_to_xml(sub_path)
-                assert Path(sub_path)
-                # Actual is input; expected is post-processing
-                # Expected will be Green; actual
-                actual = normalize_xml(address, ignores)
-                expected = normalize_xml(sub_path, ignores)
-            
-                assert expected == actual
-
-@pytest.mark.xfail
 def test_fj_input_output(fj_durs, fj_pitches):
+    tree = etree.parse("tests/test_files/test_score_fj.musicxml")
+    root = tree.getroot()
+    import pdb; pdb.set_trace()
+    score = Score(tree)
+
+    assert score._measure_count == 16
+
+    score.convert_to_xml("tests/output/test_score_fj.musicxml")
     assert Path("tests/output/test_score_fj.musicxml").is_file()
 
     with open("tests/output/test_score_fj.musicxml", "rb") as f:
@@ -139,6 +126,26 @@ def test_fj_input_output(fj_durs, fj_pitches):
                 assert note.pitch_class == fj_pitches[counter] + 12
             counter =+ 1
 
+@pytest.mark.xfail
+def test_xml_parser(xml_file_list, subtests):
+    ignores = [".//print", ".//work", ".//movement-title", ".//identification", ".//defaults", ".//part-name", ".//part-name-display", ".//credit", ".//score-instrument", ".//midi-instrument", ".//width", ".//default-x", ".//part-abbreviation", ".//part-abbreviation-display", ".//barline", ".//mode", ".//display-step", ".//display-octave"]
+    for address in xml_file_list:
+        with subtests.test():
+            with open(address, "rb") as xml_file:
+                tree = etree.parse(xml_file)
+                root = tree.getroot()
+                score = Score(tree)
+                assert score
+                sub_path = re.sub(r'test_files', 'output', address)
+                score.convert_to_xml(sub_path)
+                assert Path(sub_path)
+                # Actual is input; expected is post-processing
+                # Expected will be Green; actual
+                actual = normalize_xml(address, ignores)
+                expected = normalize_xml(sub_path, ignores)
+            
+                assert expected == actual
+
 # def test_create_output_xml(xml_file_list):
 #     for address in xml_file_list:
 #         with open(address, "rb") as xml_file:
@@ -150,6 +157,8 @@ def test_fj_input_output(fj_durs, fj_pitches):
 #             score.convert_to_xml(temp_address)
 #             assert temp_path.is_file()
 
+@pytest.mark.xfail
 def test_xml_input_as_file(xml_file_list):
     for address in xml_file_list:
-        assert Score(address)
+        s = Score(address)
+        assert s

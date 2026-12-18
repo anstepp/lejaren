@@ -21,6 +21,7 @@ def _get_info_from_note(note, seeking_val: str, val_type: str):
         return note.findall(f'.//{seeking_val}')[0].text
 
 def _from_etree(parts, time_signatures=[(4,4)]):
+
         #FIXME: Get away from findall...?
         part_list = []
         root = parts.getroot()
@@ -38,7 +39,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                     else:
                         log.info(f"No division on imported measure {measure.get("number")} was {measure.findtext('attributes/divisions')}, using previous divisons: {divisions}")
                 else:
-                    new_div = float(measure.findtext('attributes/divisions', default=divisions))
+                    new_div = int(measure.findtext('attributes/divisions', default=divisions))
                     log.info(f"New divisions set in measure: {measure.get("number")}, old divisions {divisions}, new: {new_div}")
                     divisions = new_div
                 if sum(1 for _ in measure.iterchildren(tag='note')) < 0:
@@ -50,8 +51,8 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                     for note in measure.iterchildren('note'):
                         if _note_check(note):
                             get_dur = _get_info_from_note(note, 'duration', list)
-                            dur = int(int(get_dur)*divisions)
-                            if note.find('rest') is not None:
+                            dur = int(int(get_dur))
+                            if note.find('rest'):
                                 log.info(f"Creating rest with dur: {dur}")
                                 part_note_list.append(Rest(dur))
                             else:
@@ -74,17 +75,18 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                                     log.info(f"No accidental text for alter value... setting to 0... was: {note.findtext('.//alter', default=None)}")
                                     alter = 0
                                     step += alter
+                                    step = int(step)
                                 else:
                                     alter = float(note.findtext('.//alter', default=0))
                                     step += alter
                                 log.info(f"Appending note with dur: {dur}, octave: {octave}, step: {step}")
                                 part_note_list.append(Note(float(dur), int(octave), step))
-                    #join notes
-                    if len(part_note_list) > 1:
-                        log.info(f"Joining Ties")
-                        part_note_list = _join_ties(part_note_list)
-                    else:
-                        log.info(f"Note list is singleton; skipping joining ties")
+                        #join notes
+                        if len(part_note_list) > 1:
+                            log.info(f"Joining Ties")
+                            part_note_list = _join_ties(part_note_list)
+                        else:
+                            log.info(f"Note list is singleton; skipping joining ties")
             if ("tie_start" != True) and ("tie_continue" != True) and ("tie_end" != True):
                 part_list.append(Part(part_note_list, time_signatures))
         parsed_parts = _parse_parts(part_list)
