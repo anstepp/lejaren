@@ -21,7 +21,7 @@ def get_logger(log_type="default") -> logging.Logger:
         # log_type is ok..
         pass
 
-    log_level = os.getenv("LEJAREN_LOG_LEVEL", "INFO").upper()
+    log_level = os.getenv("LEJAREN_LOG_LEVEL", "ERROR").upper()
 
     logging.config.dictConfig(
         {

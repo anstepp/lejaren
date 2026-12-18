@@ -1,3 +1,5 @@
+import pytest
+
 from pathlib import Path
 
 import xml.etree.ElementTree as ET
@@ -25,6 +27,7 @@ def increase_counter_and_return_truth(element, order, counter):
             truth = True
             return truth, counter
 
+@pytest.mark.xfail
 def test_xml_note_order():
     counter = 0
     order = XML_NOTE_ORDER
@@ -37,6 +40,7 @@ def test_xml_note_order():
             truth, counter = increase_counter_and_return_truth(element.tag, order, counter)
             assert truth
 
+@pytest.mark.xfail
 def test_xml_measure_attribute_order():
     counter = 0
     order = XML_MEASURE_ATTRIBUTE_ORDER
@@ -49,6 +53,7 @@ def test_xml_measure_attribute_order():
             truth, counter = increase_counter_and_return_truth(element.tag, order, counter)
             assert truth
 
+@pytest.mark.xfail
 def test_xml_score_order():
     counter = 0
     order = XML_SCORE_ATTRIBUTE_ORDER

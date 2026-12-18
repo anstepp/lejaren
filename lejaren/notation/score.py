@@ -17,7 +17,15 @@ from ._pad_with_empty_measures import _pad_with_empty_measures
 from ._join_ties import _join_ties
 
 class Score:
-    """Generates a MusicXML score from a list of parts (NoteLists) and outputs score to file"""
+    """Generates a MusicXML score from a list of parts (NoteLists) and outputs score to file
+    
+    Default access to internals:
+
+    Score contains:
+        self._parts...
+            self._parts.measures
+    
+    """
 
     def __init__(
         self,
@@ -31,6 +39,7 @@ class Score:
     
         self.title = title
         self.composer = composer
+        self._measure_count = 0
 
         #FIXME: Add really nice testing for this so we know it acutally works right
         if isinstance(parts, list) or isinstance(parts, Part):

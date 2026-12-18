@@ -1,5 +1,6 @@
 import pytest
 
+import shutil
 from pathlib import Path
 import itertools
 
@@ -11,19 +12,42 @@ from lejaren.conversion.conversion_values import TicksForNotes, DefaultValues
 tempos = [60, 72, 102, 120]
 srs = [44100, 48000, 89000, 92000, 192000]
 
-@pytest.fixture(scope="session")
-def shared_output_dir(tmp_path_factory):
-    return tmp_path_factory.mktemp("output")
+def pytest_sessionstart(session):
+    target_dirs = [Path("tests/output"), Path("tests/test_files")]
+    for target_dir in target_dirs:
+        if target_dir.exists():
+            for item in target_dir.iterdir():
+                if item.is_dir():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink()
 
-@pytest.fixture(scope='function')
-def sample_files():
-    sample_files = [                  
-                "test_files/test_treble_middle_c_full_score.musicxml",
-                "test_files/test_treble_middle_c.mxl",       
-                "test_files/test_treble_middle_c_full_score.mxl",
-                "test_files/test_treble_middle_c.musicxml"
-                ]
-    return sample_files
+# conftest.py
+FILE_ORDER = ["test_note.py", 
+              "test_rest.py",
+              "test_chord.py",
+              "test_beat.py",
+              "test_conversion_values.py",
+              "test_measure.py",
+              "test_part.py",
+              "test_tempo.py",
+              "test_pcset.py",
+              "test_extract_range.py",
+              "test_measure_beaming.py",
+              "test_refactor_measure_values.py",
+              "test_pad_with_empty_measures.py",
+              "test_score.py",
+              "test_from_etree.py",
+              ]
+
+def pytest_collection_modifyitems(session, config, items):
+    items.sort(
+        key=lambda item: (
+            FILE_ORDER.index(item.path.name)
+            if item.path.name in FILE_ORDER
+            else len(FILE_ORDER)
+        )
+    )
 
 @pytest.fixture(params=list(itertools.product(tempos, srs)))
 def ticks(request):
@@ -67,13 +91,6 @@ def simple_score_with_singleton_sig(simple_test_note, single_time_sig):
     return simple_test_score
 
 @pytest.fixture
-def simple_test_input_score():
-    files = ["tests/test_files/test_score_fj.musicxml"]
-    for file in files:
-        assert Path(file)
-    return files
-
-@pytest.fixture
 def notes_that_cause_duration_split():
 
     test_note_a = Note(4, 4, 4)
@@ -93,8 +110,17 @@ def notes_that_cause_duration_split():
 
     return test_list, test_sig
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def xml_file_list():
-    file_list = [f'tests/test_files/{f.name}' for f in Path('tests/test_files').iterdir() if f.is_file()]
-    file_list = [item for item in file_list if item != "tests/test_files/.DS_Store"]
-    return file_list
+    return []
+
+
+@pytest.fixture
+def fj_pitches():
+    fj_pitches = [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]
+    return fj_pitches
+
+@pytest.fixture
+def fj_durs():
+    fj_durs = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 4, 2, 2, 4]
+    return fj_durs
