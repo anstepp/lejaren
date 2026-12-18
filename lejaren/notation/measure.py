@@ -7,7 +7,7 @@ track of metric structure.
 
 import copy
 from itertools import accumulate
-
+from decimal import Decimal
 from typing import Iterable, List, Optional, Tuple, Union, List
 from lejaren._types import TIME_SIGNATURE, NOTE_LIST
 
@@ -101,7 +101,7 @@ class Measure:
         # self.weight = None
 
         # factor for divisions
-        self.measure_factor = factor
+        self.measure_factor = Decimal(str(factor))
 
         (
             self.meter_division,
