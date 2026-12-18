@@ -2,6 +2,8 @@ import copy
 from typing import Tuple, Self
 from decimal import Decimal
 
+from lejaren._constants import DECIMAL_PRECISION
+
 import lejaren.log.log as logger
 
 log = logger.get_logger()
@@ -20,7 +22,7 @@ class Rest:
             return duration
 
     def change_duration(self, new_duration: float) -> None:
-        self.dur = Decimal(str(self._check_duration(new_duration))).quantize(Decimal("0.001"))
+        self.dur = Decimal(str(self._check_duration(new_duration))).quantize(DECIMAL_PRECISION)
     def measure_toggle(self, toggle: bool) -> None:
         if not isinstance(toggle, bool):
             warnstr = f"Measure toggle is not boolean, is: {type(toggle)}"
