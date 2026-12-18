@@ -150,7 +150,7 @@ class Note:
 
         try:
             if dur > 0:
-                self.dur = Decimal(str(dur)).quantize("0.001")
+                self.dur = Decimal(str(dur)).quantize(Decimal("0.001"))
         except ValueError as e:
             errstr = f"Duration must be greater than 0, was: {dur}, details: {e}"
             log.error(errstr)
@@ -348,7 +348,7 @@ class Note:
     def change_duration(self, new_duration: float) -> None:
         try:
             if new_duration > 0:
-                self.dur = Decimal(str(new_duration)).quantize("0.001")
+                self.dur = Decimal(str(new_duration)).quantize(Decimal("0.001"))
         except ValueError as e:
             log.error(f"Duration under 0, details: {e}")
             raise ValueError(f"Duration under 0, details: {e}")
