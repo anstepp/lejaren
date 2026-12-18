@@ -80,7 +80,7 @@ def _from_etree(parts, time_signatures=[(4,4)]):
                                     alter = float(note.findtext('.//alter', default=0))
                                     step += alter
                                 log.info(f"Appending note with dur: {dur/new_div}, octave: {octave}, step: {step}")
-                                part_note_list.append(Note(int(dur/new_div), int(octave), step))
+                                part_note_list.append(Note(dur/new_div), int(octave), step)
                     #join notes
                     if len(part_note_list) > 1:
                         log.info(f"Joining Ties")
