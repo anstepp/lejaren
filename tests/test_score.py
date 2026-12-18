@@ -88,7 +88,7 @@ def test_whole_note_chord_in_XML():
 def test_fj_input_output(fj_durs, fj_pitches):
     tree = etree.parse("tests/test_files/test_score_fj.musicxml")
     root = tree.getroot()
-    import pdb; pdb.set_trace()
+    
     score = Score(tree)
 
     assert score._measure_count == 16
