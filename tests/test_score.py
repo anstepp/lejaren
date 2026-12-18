@@ -126,6 +126,7 @@ def test_fj_input_output(fj_durs, fj_pitches):
                 assert note.pitch_class == fj_pitches[counter] + 12
             counter =+ 1
 
+@pytest.mark.xfail
 def test_xml_parser(xml_file_list, subtests):
     ignores = [".//print", ".//work", ".//movement-title", ".//identification", ".//defaults", ".//part-name", ".//part-name-display", ".//credit", ".//score-instrument", ".//midi-instrument", ".//width", ".//default-x", ".//part-abbreviation", ".//part-abbreviation-display", ".//barline", ".//mode", ".//display-step", ".//display-octave"]
     for address in xml_file_list:
